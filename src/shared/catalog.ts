@@ -1,0 +1,652 @@
+import type { CafeConfig, CategoryInfo, MenuItem } from './types.js';
+
+export const CATEGORIES: CategoryInfo[] = [
+  {
+    id: 'tea',
+    name: 'Tea & Refreshments',
+    subtitle: 'Buransh Squash, Masala Chai, Kahwa & Shikanji',
+    imageKey: 'tea_buransh',
+  },
+  {
+    id: 'coffee',
+    name: 'Coffee',
+    subtitle: 'Kulhad Kaapi, Cold Coffee, Hazelnut Mocha & Estate Brews',
+    imageKey: 'coffee_kulhad',
+  },
+  {
+    id: 'juices',
+    name: 'Fresh Juices',
+    subtitle: 'Alphonso Mango, Watermelon Mint & Valencia Orange',
+    imageKey: 'juice_mango',
+  },
+  {
+    id: 'snacks',
+    name: 'Snacks',
+    subtitle: 'Steamed Momos, Masala Maggi, Paneer Tikka & Bun Samosa',
+    imageKey: 'snacks_momos',
+  },
+  {
+    id: 'sandwiches',
+    name: 'Sandwiches',
+    subtitle: 'Bombay Masala Toasties & Pesto Sourdough Melts',
+    imageKey: 'sandwich_bombay',
+  },
+  {
+    id: 'burgers',
+    name: 'Burgers',
+    subtitle: 'Aloo Tikki, Tandoori Paneer Makhani, Corn Spinach & Garden Burgers',
+    imageKey: 'burger_aloo',
+  },
+  {
+    id: 'pizza',
+    name: 'Pizza',
+    subtitle: 'Tandoori Paneer, Wild Mushroom & Wood-Fired Pizzas',
+    imageKey: 'pizza_tandoori',
+  },
+  {
+    id: 'desserts',
+    name: 'Desserts & Ice Cream',
+    subtitle: 'Ice Creams, Gulab Jamun, Rasmalai, Brownie & Cheesecake',
+    imageKey: 'dessert_icecream_choco',
+  },
+];
+
+export const INITIAL_CONFIG: CafeConfig = {
+  cafeName: 'TRISHUL CAFE',
+  taxRatePercent: 0,
+  taxLabel: 'Tax (Configurable)',
+  packagingChargeInr: 0,
+  isDemoMode: true,
+  currencySymbol: '₹',
+};
+
+export const INITIAL_SAMPLE_MENU: MenuItem[] = [
+  // TEA & REFRESHMENTS (4 distinct real photos)
+  {
+    id: 'tc-tea-buransh',
+    name: 'Buransh Squash (Rhododendron Cooler)',
+    category: 'tea',
+    shortDescription:
+      'Signature Uttarakhand rhododendron blossom cooler chilled with fresh lime, mint, and spring water.',
+    fullDescription:
+      'Sample top-selling cultural specialty: Prepared from deep-crimson Buransh (rhododendron) flower nectar, balanced with freshly squeezed kagzi nimbu, crushed garden mint, and a pinch of kala namak over ice.',
+    priceInr: 90,
+    isVeg: true,
+    isPopular: true,
+    isTopSelling: true,
+    prepMinutes: 4,
+    imageKey: 'tea_buransh',
+    servingNote: '300 ml tall glass · Top Selling Specialty',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-tea-chai',
+    name: 'Adrak Tulsi Masala Chai',
+    category: 'tea',
+    shortDescription:
+      'Whole-leaf Assam tea slow-simmered with crushed ginger, fresh garden tulsi, cinnamon, and cardamom.',
+    fullDescription:
+      'Sample demonstration item: Classic Indian cafe comfort—freshly pounded ginger root, holy basil leaves, green cardamom pods, and full-bodied Assam tea simmered to rich aroma.',
+    priceInr: 60,
+    isVeg: true,
+    isPopular: true,
+    prepMinutes: 6,
+    imageKey: 'tea_chai',
+    servingNote: '200 ml ceramic mug · Served steaming hot',
+    allergens: 'Dairy',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-tea-kahwa',
+    name: 'Kashmiri Saffron & Almond Kahwa',
+    category: 'tea',
+    shortDescription:
+      'Delicate green tea brewed with saffron strands, whole cardamom, cinnamon, and slivered almonds.',
+    fullDescription:
+      'Sample demonstration item: Aromatic spiced green tea simmered slowly with whole cardamom, pure saffron, and toasted almond slivers.',
+    priceInr: 100,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 7,
+    imageKey: 'tea_kahwa',
+    servingNote: '200 ml glass cup · Caffeine-light',
+    allergens: 'Tree Nuts (Almonds)',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-tea-shikanji',
+    name: 'Nimbu Pudina Masala Shikanji',
+    category: 'tea',
+    shortDescription:
+      'Zesty chilled lemonade shaken with garden mint, roasted cumin, black salt, and fresh lime wheels.',
+    fullDescription:
+      'Sample demonstration item: Crisp, refreshing North Indian café cooler made with hand-pressed lime juice, muddled pudina leaves, and house-ground jeera masala.',
+    priceInr: 80,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 4,
+    imageKey: 'tea_shikanji',
+    servingNote: '320 ml tall glass · Served chilled',
+    isAvailable: true,
+    isSample: true,
+  },
+
+  // COFFEE (4 distinct real photos)
+  {
+    id: 'tc-coffee-kulhad',
+    name: 'South Indian Filter Kaapi (Kulhad)',
+    category: 'coffee',
+    shortDescription:
+      'Slow-dripped Chikmagalur decoction frothed high with hot milk in an earthy terracotta kulhad.',
+    fullDescription:
+      'Sample demonstration item: Authentic 80:20 coffee-chicory brass-filter decoction poured vigorously with scalded farm milk into a fragrant baked clay kulhad.',
+    priceInr: 80,
+    isVeg: true,
+    isPopular: true,
+    prepMinutes: 6,
+    imageKey: 'coffee_kulhad',
+    servingNote: '200 ml · Traditional Kulhad',
+    allergens: 'Dairy',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-coffee-cold',
+    name: 'Classic Cafe Cold Coffee with Ice Cream',
+    category: 'coffee',
+    shortDescription:
+      'Thick blended espresso shake with dark chocolate swirl, vanilla ice cream scoop, and cocoa.',
+    fullDescription:
+      'Sample demonstration item: Beloved Indian cafe classic—creamy chilled coffee blended frothy with milk, finished with a scoop of vanilla ice cream and cocoa dust.',
+    priceInr: 130,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 6,
+    imageKey: 'coffee_cold',
+    servingNote: '320 ml tall glass',
+    allergens: 'Dairy',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-coffee-cappuccino',
+    name: 'Single-Estate Cappuccino',
+    category: 'coffee',
+    shortDescription:
+      'Double espresso shot folded into silky steamed milk in a speckled stoneware cup.',
+    fullDescription:
+      'Sample demonstration item: Medium-roast Indian Arabica espresso balanced with velvety micro-foam in handmade stoneware.',
+    priceInr: 120,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 6,
+    imageKey: 'coffee_cappuccino',
+    servingNote: '240 ml · Served hot',
+    allergens: 'Dairy',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-coffee-hazelnut',
+    name: 'Roasted Hazelnut Mocha',
+    category: 'coffee',
+    shortDescription:
+      'Double espresso layered with dark chocolate, toasted hazelnut syrup, steamed milk, and cocoa foam.',
+    fullDescription:
+      'Sample demonstration item: Cozy evening favorite pairing single-origin espresso with roasted hazelnut aroma and silky cocoa.',
+    priceInr: 145,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 6,
+    imageKey: 'coffee_hazelnut',
+    servingNote: '260 ml ribbed glass · Served hot',
+    allergens: 'Dairy, Tree Nuts (Hazelnut)',
+    isAvailable: true,
+    isSample: true,
+  },
+
+  // FRESH JUICES (3 distinct real photos)
+  {
+    id: 'tc-juice-mango',
+    name: 'Fresh Alphonso Mango Juice',
+    category: 'juices',
+    shortDescription:
+      'Thick, naturally sweet blended Alphonso mango pulp served chilled with a sprig of garden mint.',
+    fullDescription:
+      'Sample demonstration item: Rich golden mango juice blended fresh to order with ripe Alphonso mangoes and chilled over ice—no artificial syrups.',
+    priceInr: 95,
+    isVeg: true,
+    isPopular: true,
+    prepMinutes: 4,
+    imageKey: 'juice_mango',
+    servingNote: '300 ml glass · Fresh seasonal press',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-juice-watermelon',
+    name: 'Fresh Watermelon Mint Juice',
+    category: 'juices',
+    shortDescription:
+      'Hydrating ruby-red cold-pressed watermelon juice shaken with crushed mint leaves and black salt.',
+    fullDescription:
+      'Sample demonstration item: Light, cooling fresh-pressed watermelon cooler lightly muddled with garden pudina and a touch of lime.',
+    priceInr: 75,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 4,
+    imageKey: 'juice_watermelon',
+    servingNote: '320 ml tall glass · Served chilled',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-juice-orange',
+    name: 'Fresh Valencia Orange Juice',
+    category: 'juices',
+    shortDescription:
+      'Hand-pressed pulpy sweet orange juice served crisp with zero added sugar.',
+    fullDescription:
+      'Sample demonstration item: Bright, citrusy cold-pressed orange juice squeezed fresh per order with natural pulp.',
+    priceInr: 85,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 4,
+    imageKey: 'juice_orange',
+    servingNote: '280 ml glass · 100% Fresh Pressed',
+    isAvailable: true,
+    isSample: true,
+  },
+
+  // SNACKS (5 distinct real photos)
+  {
+    id: 'tc-snacks-momos',
+    name: 'Steamed Veg Momos',
+    category: 'snacks',
+    shortDescription:
+      'Juicy hand-pleated vegetable dumplings steamed fresh and served with fiery red chili chutney.',
+    fullDescription:
+      'Sample top-selling snack: Delicate dough parcels filled with finely shredded cabbage, carrots, ginger, garlic, and spring onions, served piping hot with spicy roasted tomato-garlic chutney.',
+    priceInr: 110,
+    isVeg: true,
+    isPopular: true,
+    isTopSelling: true,
+    prepMinutes: 11,
+    imageKey: 'snacks_momos',
+    servingNote: '8 pieces · Spicy red chutney',
+    allergens: 'Gluten',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-snacks-maggi',
+    name: 'Vegetable Masala Maggi',
+    category: 'snacks',
+    shortDescription:
+      'Steaming cafe-style masala noodles cooked with green peas, tomatoes, butter, and coriander.',
+    fullDescription:
+      'Sample demonstration item: Warm, comforting cafe staple cooked with sauteed onions, green peas, juicy tomatoes, butter, and aromatic house masala.',
+    priceInr: 90,
+    isVeg: true,
+    isPopular: true,
+    prepMinutes: 9,
+    imageKey: 'snacks_maggi',
+    servingNote: '1 hearty bowl · Served hot',
+    allergens: 'Gluten',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-snacks-paneer',
+    name: 'Tandoori Paneer Tikka & Mint Chutney',
+    category: 'snacks',
+    shortDescription:
+      'Char-grilled cottage cheese cubes & bell peppers served with fresh mint-coriander chutney.',
+    fullDescription:
+      'Sample demonstration item: Soft malai paneer marinated in hung curd, Kashmiri chili, and roasted ajwain, charred crisp with capsicum and served with green chutney and onion rings.',
+    priceInr: 180,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 14,
+    imageKey: 'snacks_paneer',
+    servingNote: '6 skewers · Mint chutney & onions',
+    allergens: 'Dairy',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-snacks-bun-samosa',
+    name: 'Bun Maska & Crispy Punjabi Samosa Duo',
+    category: 'snacks',
+    shortDescription:
+      'Soft toasted buttered bun paired with two flaky potato-pea samosas, mint chutney, and sweet imli dip.',
+    fullDescription:
+      'Sample demonstration item: Beloved Indian chai-time platter combining warm whipped-butter bun maska with golden spiced samosas and house chutneys.',
+    priceInr: 95,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 8,
+    imageKey: 'snacks_bun_samosa',
+    servingNote: '1 bun maska + 2 samosas · Dual chutneys',
+    allergens: 'Gluten, Dairy',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-snacks-wedges',
+    name: 'Rosemary & Sea Salt Potato Wedges',
+    category: 'snacks',
+    shortDescription:
+      'Skin-on hand-cut wedges roasted crisp with rosemary needles, sea salt, and cool herb yogurt dip.',
+    fullDescription:
+      'Sample demonstration item: Golden oven-roasted potato wedges tossed in olive oil, crushed rosemary, and coarse salt alongside creamy mint-herb dip.',
+    priceInr: 115,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 10,
+    imageKey: 'snacks_wedges',
+    servingNote: '200 g portion · Herb yogurt dip',
+    allergens: 'Dairy (in dip)',
+    isAvailable: true,
+    isSample: true,
+  },
+
+  // SANDWICHES (2 distinct real photos)
+  {
+    id: 'tc-sandwich-bombay',
+    name: 'Bombay Masala Cheese Grilled Toastie',
+    category: 'sandwiches',
+    shortDescription:
+      'Spiced aloo masala, sev crunch, green mint chutney, and melted cheese toasted golden.',
+    fullDescription:
+      'Sample demonstration item: Iconic Indian cafe grilled toastie packed with tempered mustard-potato filling, tangy green chutney, crisp sev, and melted cheese.',
+    priceInr: 110,
+    isVeg: true,
+    isPopular: true,
+    prepMinutes: 10,
+    imageKey: 'sandwich_bombay',
+    servingNote: '2 grilled halves · Mint chutney',
+    allergens: 'Gluten, Dairy',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-sandwich-pesto',
+    name: 'Pesto & Mozzarella Sourdough Sandwich',
+    category: 'sandwiches',
+    shortDescription:
+      'Fresh basil pesto, melted mozzarella, baby arugula, and sun-dried tomatoes on toasted sourdough.',
+    fullDescription:
+      'Sample demonstration item: Thick-cut artisanal sourdough grilled in olive oil until crisp, layered with aromatic basil pesto, milky mozzarella, and sweet sun-dried tomatoes.',
+    priceInr: 155,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 11,
+    imageKey: 'sandwich_pesto',
+    servingNote: '2 toasted halves',
+    allergens: 'Gluten, Dairy, Tree Nuts',
+    isAvailable: true,
+    isSample: true,
+  },
+
+  // BURGERS (4 distinct real photos)
+  {
+    id: 'tc-burger-aloo',
+    name: 'Crispy Masala Aloo Tikki Burger',
+    category: 'burgers',
+    shortDescription:
+      'Golden spiced potato-herb tikki, cheddar slice, mint-coriander mayo, red onion, and crisp lettuce.',
+    fullDescription:
+      'Sample demonstration item: Comforting Indian cafe classic featuring a crunchy spiced aloo-pea patty layered with tangy mint chutney mayo and fresh veggies in a toasted sesame bun.',
+    priceInr: 105,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 12,
+    imageKey: 'burger_aloo',
+    servingNote: 'Single burger · Mint mayo',
+    allergens: 'Gluten, Dairy',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-burger-paneer-makhani',
+    name: 'Tandoori Paneer Makhani Burger',
+    category: 'burgers',
+    shortDescription:
+      'Thick char-grilled paneer tikka slab drizzled with smoky tomato makhani gravy, onion rings, and lettuce.',
+    fullDescription:
+      'Sample demonstration item: Succulent marinated cottage cheese seared crisp on the grill and glazed with velvety butter-tomato makhani sauce inside a warm toasted brioche bun.',
+    priceInr: 155,
+    isVeg: true,
+    isPopular: true,
+    prepMinutes: 14,
+    imageKey: 'burger_paneer_makhani',
+    servingNote: 'Single burger · Smoky makhani glaze',
+    allergens: 'Gluten, Dairy',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-burger-corn-spinach',
+    name: 'Crispy Corn & Spinach Cheese Burger',
+    category: 'burgers',
+    shortDescription:
+      'Crunchy sweet-corn & spinach patty topped with melted white cheddar, jalapenos, and garlic aioli.',
+    fullDescription:
+      'Sample demonstration item: Golden panko-crusted sweet corn and baby spinach patty finished with bubbling cheddar, pickled jalapenos, and fresh microgreens in a multigrain bun.',
+    priceInr: 145,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 13,
+    imageKey: 'burger_corn_spinach',
+    servingNote: 'Single burger · Seeded multigrain bun',
+    allergens: 'Gluten, Dairy',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-burger-garden',
+    name: 'Herb & Cheddar Garden Brioche Burger',
+    category: 'burgers',
+    shortDescription:
+      'House-pressed vegetable patty, melted mature cheddar, caramelized onions, tomato, and lettuce.',
+    fullDescription:
+      'Sample demonstration item: Served in a toasted sesame brioche bun with our roasted vegetable & herb patty, cheddar melt, vine tomato, and roasted garlic mayo.',
+    priceInr: 140,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 14,
+    imageKey: 'burger_garden',
+    servingNote: 'Single artisan burger',
+    allergens: 'Gluten, Dairy',
+    isAvailable: true,
+    isSample: true,
+  },
+
+  // PIZZA (3 distinct real photos)
+  {
+    id: 'tc-pizza-tandoori',
+    name: 'Tandoori Paneer & Capsicum Pizza',
+    category: 'pizza',
+    shortDescription:
+      'Charred tandoori cottage cheese cubes, green bell peppers, red onions, and melted mozzarella.',
+    fullDescription:
+      'Sample demonstration item: Crowd-favorite Indian cafe pizza layered with smoky tandoori-spiced paneer cubes, crunchy capsicum, red onions, and fresh coriander.',
+    priceInr: 270,
+    isVeg: true,
+    isPopular: true,
+    prepMinutes: 17,
+    imageKey: 'pizza_tandoori',
+    servingNote: '10-inch · 6 slices',
+    allergens: 'Gluten, Dairy',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-pizza-margherita',
+    name: 'Wood-Fired Basil Margherita Pizza',
+    category: 'pizza',
+    shortDescription:
+      '48-hour sourdough crust topped with crushed vine tomatoes, fresh mozzarella, and basil.',
+    fullDescription:
+      'Sample demonstration item: Hand-stretched sourdough base baked crisp, topped with slow-simmered tomato sauce, fresh mozzarella, garden basil leaves, and olive oil.',
+    priceInr: 220,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 16,
+    imageKey: 'pizza_margherita',
+    servingNote: '10-inch · 6 slices',
+    allergens: 'Gluten, Dairy',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-pizza-mushroom',
+    name: 'Wild Mushroom & Sweet Corn Pizza',
+    category: 'pizza',
+    shortDescription:
+      'Roasted button mushrooms, golden sweet corn, red onion rings, fresh thyme, and bubbling mozzarella.',
+    fullDescription:
+      'Sample demonstration item: Earthy wood-fired sourdough pizza topped with garlic-sauteed mushrooms, sweet corn kernels, and fresh garden herbs.',
+    priceInr: 250,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 17,
+    imageKey: 'pizza_mushroom',
+    servingNote: '10-inch · 6 slices',
+    allergens: 'Gluten, Dairy',
+    isAvailable: true,
+    isSample: true,
+  },
+
+  // DESSERTS & ICE CREAM (7 distinct real photos)
+  {
+    id: 'tc-dessert-icecream-choco',
+    name: 'Belgian Dark Chocolate Fudge Ice Cream',
+    category: 'desserts',
+    shortDescription:
+      'Two velvety scoops of dark chocolate ice cream drizzled with warm fudge sauce and toasted almonds.',
+    fullDescription:
+      'Sample demonstration item: Rich double-scoop cocoa ice cream served chilled in stoneware with glossy chocolate ganache and crisp almond flakes.',
+    priceInr: 115,
+    isVeg: true,
+    isPopular: true,
+    prepMinutes: 4,
+    imageKey: 'dessert_icecream_choco',
+    servingNote: '2 scoops · Eggless',
+    allergens: 'Dairy, Tree Nuts (Almonds)',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-dessert-icecream-kesar',
+    name: 'Kesar Pista Saffron Ice Cream',
+    category: 'desserts',
+    shortDescription:
+      'Creamy saffron-infused ice cream studded with roasted green pistachios and saffron threads.',
+    fullDescription:
+      'Sample demonstration item: Classic Indian dessert scoop churned with pure Kashmiri kesar, green cardamom, and crunchy roasted pistachios.',
+    priceInr: 110,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 4,
+    imageKey: 'dessert_icecream_kesar',
+    servingNote: '2 scoops · Eggless',
+    allergens: 'Dairy, Tree Nuts (Pistachio)',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-dessert-gulab',
+    name: 'Kesar Gulab Jamun with Rabri',
+    category: 'desserts',
+    shortDescription:
+      'Two warm golden khoya gulab jamuns steeped in creamy saffron rabri and pistachio slivers.',
+    fullDescription:
+      'Sample demonstration item: Melt-in-the-mouth golden gulab jamuns served warm inside an earthen bowl over slow-thickened saffron-cardamom milk rabri and crushed pistachios.',
+    priceInr: 110,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 6,
+    imageKey: 'dessert_gulab',
+    servingNote: '2 warm pieces in katori · Eggless',
+    allergens: 'Dairy, Gluten, Tree Nuts',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-dessert-rasmalai',
+    name: 'Chilled Kesar Pista Rasmalai',
+    category: 'desserts',
+    shortDescription:
+      'Soft artisanal chhena discs steeped in chilled saffron-cardamom milk with pistachios & rose.',
+    fullDescription:
+      'Sample demonstration item: Delicate melt-in-the-mouth paneer patties soaked overnight in pure saffron and green elaichi milk, garnished with toasted pistachios.',
+    priceInr: 125,
+    isVeg: true,
+    isPopular: true,
+    prepMinutes: 4,
+    imageKey: 'dessert_rasmalai',
+    servingNote: '2 chilled pieces in matka · Eggless',
+    allergens: 'Dairy, Tree Nuts (Pistachio)',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-dessert-brownie',
+    name: 'Warm Chocolate Walnut Brownie',
+    category: 'desserts',
+    shortDescription:
+      'Fudgy dark cocoa brownie studded with roasted walnuts and rich chocolate drizzle.',
+    fullDescription:
+      'Sample demonstration item: Rich, gooey dark chocolate brownie baked with crunchy roasted walnuts and served warm.',
+    priceInr: 130,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 5,
+    imageKey: 'dessert_brownie',
+    servingNote: '1 warm square · Eggless',
+    allergens: 'Gluten, Dairy, Tree Nuts (Walnuts)',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-dessert-pistachio',
+    name: 'Pistachio Cardamom Cake',
+    category: 'desserts',
+    shortDescription:
+      'Tender green-pistachio sponge layered with light mascarpone cream and dried rose petals.',
+    fullDescription:
+      'Sample demonstration item: Moist stone-ground pistachio cake gently perfumed with green cardamom, topped with lightly whipped cream and crushed pistachios.',
+    priceInr: 145,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 5,
+    imageKey: 'dessert_pistachio',
+    servingNote: '1 slice · Eggless',
+    allergens: 'Gluten, Dairy, Tree Nuts',
+    isAvailable: true,
+    isSample: true,
+  },
+  {
+    id: 'tc-dessert-cheesecake',
+    name: 'Baked Berry Cheesecake',
+    category: 'desserts',
+    shortDescription:
+      'Velvety baked vanilla cheesecake on a crisp biscuit base topped with wild berry compote.',
+    fullDescription:
+      'Sample demonstration item: Slow-baked creamy cheesecake finished with a glossy blueberry-berry reduction, fresh blueberries, and garden mint.',
+    priceInr: 165,
+    isVeg: true,
+    isPopular: false,
+    prepMinutes: 5,
+    imageKey: 'dessert_cheesecake',
+    servingNote: '1 chilled slice · Eggless',
+    allergens: 'Dairy, Gluten',
+    isAvailable: true,
+    isSample: true,
+  },
+];

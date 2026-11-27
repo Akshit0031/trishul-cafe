@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-forest: #243D30;
+  --color-forest-deep: #182A21;
+  --color-sage: #A3B18A;
+  --color-cream: #F8F5EC;
+  --color-beige: #E9DFC9;
+  --color-brown: #765C48;
+  --color-gold: #C4A46B;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #F8F5EC;
+    color: #243D30;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle organic wooden-paper grain overlay */
+.nature-grain {
+  background-image: radial-gradient(rgba(36, 61, 48, 0.035) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Floating botanical leaf animations */
+@keyframes leafFloatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(10px, -14px, 0) rotate(6deg);
+  }
+}
+
+@keyframes leafFloatReverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+  }
+  50% {
+    transform: translate3d(-12px, 12px, 0) rotate(5deg);
+  }
+}
+
+.animate-leaf-slow {
+  animation: leafFloatSlow 9s ease-in-out infinite;
+}
+
+.animate-leaf-reverse {
+  animation: leafFloatReverse 11s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-leaf-slow,
+  .animate-leaf-reverse {
+    animation: none !important;
+  }
+}
+
+/* Clean print layout strictly for digital receipt printing */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only-bill {
+    display: block !important;
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+}

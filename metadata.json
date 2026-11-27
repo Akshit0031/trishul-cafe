@@ -1,0 +1,6 @@
+{
+  "name": "Trishul Cafe",
+  "description": "Where Nature Meets Every Flavor. A nature-inspired boutique cafe ordering experience with interactive digital menu, cart, billing, guest checkout, and staff order management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

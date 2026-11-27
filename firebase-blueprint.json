@@ -1,0 +1,398 @@
+{
+  "entities": {
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "A food or beverage item on the Trishul Cafe menu.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 48,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "tea",
+            "coffee",
+            "juices",
+            "snacks",
+            "sandwiches",
+            "burgers",
+            "pizza",
+            "desserts"
+          ]
+        },
+        "shortDescription": {
+          "type": "string",
+          "maxLength": 220
+        },
+        "fullDescription": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "priceInr": {
+          "type": "number"
+        },
+        "isVeg": {
+          "type": "boolean"
+        },
+        "isPopular": {
+          "type": "boolean"
+        },
+        "isTopSelling": {
+          "type": "boolean"
+        },
+        "prepMinutes": {
+          "type": "number"
+        },
+        "imageKey": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "servingNote": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "allergens": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "isAvailable": {
+          "type": "boolean"
+        },
+        "isSample": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "shortDescription",
+        "fullDescription",
+        "priceInr",
+        "isVeg",
+        "isPopular",
+        "prepMinutes",
+        "imageKey",
+        "servingNote",
+        "isAvailable",
+        "isSample"
+      ]
+    },
+    "CafeConfig": {
+      "title": "CafeConfig",
+      "description": "Global tax and service charge settings for Trishul Cafe.",
+      "type": "object",
+      "properties": {
+        "cafeName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "taxRatePercent": {
+          "type": "number"
+        },
+        "taxLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "packagingChargeInr": {
+          "type": "number"
+        },
+        "isDemoMode": {
+          "type": "boolean"
+        },
+        "currencySymbol": {
+          "type": "string",
+          "enum": ["₹"]
+        }
+      },
+      "required": [
+        "cafeName",
+        "taxRatePercent",
+        "taxLabel",
+        "packagingChargeInr",
+        "isDemoMode",
+        "currencySymbol"
+      ]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "Customer food order placed for dine-in or takeaway.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "trackingToken": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "accessCode": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "orderType": {
+          "type": "string",
+          "enum": ["dine_in", "takeaway"]
+        },
+        "tableNumber": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "contactNumber": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "specialInstructions": {
+          "type": "string",
+          "maxLength": 280
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list of up to 50 ordered menu line items."
+        },
+        "subtotalInr": {
+          "type": "number"
+        },
+        "taxRatePercent": {
+          "type": "number"
+        },
+        "taxLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "taxAmountInr": {
+          "type": "number"
+        },
+        "additionalChargeInr": {
+          "type": "number"
+        },
+        "discountInr": {
+          "type": "number"
+        },
+        "totalInr": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["pay_at_counter", "pay_on_table"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["pending", "paid", "refunded"]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "placed",
+            "accepted",
+            "preparing",
+            "ready",
+            "completed",
+            "cancelled"
+          ]
+        },
+        "statusNote": {
+          "type": "string",
+          "maxLength": 140
+        }
+      },
+      "required": [
+        "orderNumber",
+        "trackingToken",
+        "accessCode",
+        "createdAt",
+        "updatedAt",
+        "orderType",
+        "items",
+        "subtotalInr",
+        "taxRatePercent",
+        "taxLabel",
+        "taxAmountInr",
+        "additionalChargeInr",
+        "discountInr",
+        "totalInr",
+        "paymentMethod",
+        "paymentStatus",
+        "status"
+      ]
+    },
+    "OrderStatusMirror": {
+      "title": "OrderStatusMirror",
+      "description": "Non-PII live order tracking mirror keyed by orderNumber_accessCode.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "accessCode": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "orderType": {
+          "type": "string",
+          "enum": ["dine_in", "takeaway"]
+        },
+        "tableNumber": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "specialInstructions": {
+          "type": "string",
+          "maxLength": 280
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list of up to 50 ordered menu line items."
+        },
+        "subtotalInr": {
+          "type": "number"
+        },
+        "taxRatePercent": {
+          "type": "number"
+        },
+        "taxLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "taxAmountInr": {
+          "type": "number"
+        },
+        "additionalChargeInr": {
+          "type": "number"
+        },
+        "discountInr": {
+          "type": "number"
+        },
+        "totalInr": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["pay_at_counter", "pay_on_table"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["pending", "paid", "refunded"]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "placed",
+            "accepted",
+            "preparing",
+            "ready",
+            "completed",
+            "cancelled"
+          ]
+        },
+        "statusNote": {
+          "type": "string",
+          "maxLength": 140
+        }
+      },
+      "required": [
+        "orderNumber",
+        "accessCode",
+        "createdAt",
+        "updatedAt",
+        "orderType",
+        "items",
+        "subtotalInr",
+        "taxRatePercent",
+        "taxLabel",
+        "taxAmountInr",
+        "additionalChargeInr",
+        "discountInr",
+        "totalInr",
+        "paymentMethod",
+        "paymentStatus",
+        "status"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Additional verified staff admin user authorized to manage orders and menu.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Public food menu items synced across devices and editable by admin."
+    },
+    "/settings/cafe": {
+      "schema": { "$ref": "#/entities/CafeConfig" },
+      "description": "Global tax and packaging configuration editable by admin."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderRecord" },
+      "description": "Live kitchen order queue readable and manageable exclusively by verified admins."
+    },
+    "/orderStatus/{trackingId}": {
+      "schema": { "$ref": "#/entities/OrderStatusMirror" },
+      "description": "Non-PII live order receipt and status tracker keyed by orderNumber_accessCode."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Additional admin user grants managed by the bootstrapped primary admin."
+    }
+  }
+}
