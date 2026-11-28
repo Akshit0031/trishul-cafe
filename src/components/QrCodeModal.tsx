@@ -1,58 +1,115 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, Copy, Download, ExternalLink, Printer, QrCode, RotateCcw, X } from 'lucide-react';
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+  ExternalLink,
+  Loader2,
+  Printer,
+  QrCode,
+  RotateCcw,
+  Smartphone,
+  X,
+} from 'lucide-react';
 import { TrishulLeafEmblem } from './BotanicalMotifs';
 
 interface QrCodeModalProps {
   open: boolean;
   onClose: () => void;
   fallbackPublicUrl?: string;
+  onSimulateQrScan?: (tableNumber?: string) => void;
 }
 
-const DEFAULT_PUBLISHED_URL =
-  'https://ais-pre-aypx7oyzgrmh3piryywg4u-421276899423.asia-east1.run.app';
+const QR_BASE_URL_STORAGE_KEY = 'trishul_cafe_qr_base_url_v2';
+const DEFAULT_PUBLISHED_URL = 'https://trishul-cafe.netlify.app';
 
-function toShareableWebsiteUrl(rawUrl: string): string {
-  const cleaned = rawUrl.trim().replace(/\/+$/, '');
-  if (!cleaned) return '';
-  return cleaned.replace(/^(https?:\/\/)ais-dev-/i, '$1ais-pre-');
+function cleanWebsiteUrl(rawUrl: string): string {
+  return rawUrl.trim().replace(/\/+$/, '');
 }
 
-export function QrCodeModal({ open, onClose, fallbackPublicUrl }: QrCodeModalProps) {
+function isLegacyAiStudioUrl(url: string): boolean {
+  const lower = url.toLowerCase();
+  return (
+    lower.includes('ais-dev-') ||
+    lower.includes('ais-pre-') ||
+    lower.includes('asia-east1.run.app')
+  );
+}
+
+type LinkStatusState =
+  | { state: 'idle' }
+  | { state: 'checking' }
+  | { state: 'live' }
+  | { state: 'not_published' }
+  | { state: 'auth_required' }
+  | { state: 'unverified' };
+
+export function QrCodeModal({
+  open,
+  onClose,
+  fallbackPublicUrl,
+  onSimulateQrScan,
+}: QrCodeModalProps) {
   const defaultOrigin = useMemo(() => {
-    if (fallbackPublicUrl && !fallbackPublicUrl.includes('MY_APP_URL')) {
-      return toShareableWebsiteUrl(fallbackPublicUrl);
-    }
     if (typeof window !== 'undefined') {
       const origin = window.location.origin;
-      if (
-        origin &&
-        !origin.includes('localhost') &&
-        !origin.includes('127.0.0.1') &&
-        !origin.includes('0.0.0.0')
-      ) {
-        return toShareableWebsiteUrl(origin);
+      const isLocal =
+        !origin ||
+        origin.includes('localhost') ||
+        origin.includes('127.0.0.1') ||
+        origin.includes('0.0.0.0');
+
+      if (!isLocal && !isLegacyAiStudioUrl(origin)) {
+        return cleanWebsiteUrl(origin);
       }
+    }
+    if (
+      fallbackPublicUrl &&
+      !fallbackPublicUrl.includes('MY_APP_URL') &&
+      !isLegacyAiStudioUrl(fallbackPublicUrl)
+    ) {
+      return cleanWebsiteUrl(fallbackPublicUrl);
     }
     return DEFAULT_PUBLISHED_URL;
   }, [fallbackPublicUrl]);
 
-  const [baseUrl, setBaseUrl] = useState(defaultOrigin);
+  const [baseUrl, setBaseUrl] = useState(() => {
+    try {
+      const saved = localStorage.getItem(QR_BASE_URL_STORAGE_KEY);
+      if (saved && saved.startsWith('https://') && !isLegacyAiStudioUrl(saved)) {
+        return cleanWebsiteUrl(saved);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return defaultOrigin;
+  });
   const [hasManualEdit, setHasManualEdit] = useState(false);
   const [qrMode, setQrMode] = useState<'menu' | 'table'>('menu');
   const [tableInput, setTableInput] = useState('1');
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [copied, setCopied] = useState(false);
+  const [linkStatus, setLinkStatus] = useState<LinkStatusState>({ state: 'idle' });
 
   useEffect(() => {
     if (!hasManualEdit && defaultOrigin) {
-      setBaseUrl(defaultOrigin);
+      try {
+        const saved = localStorage.getItem(QR_BASE_URL_STORAGE_KEY);
+        if (!saved || isLegacyAiStudioUrl(saved)) {
+          setBaseUrl(defaultOrigin);
+        }
+      } catch {
+        setBaseUrl(defaultOrigin);
+      }
     }
   }, [defaultOrigin, hasManualEdit]);
 
   const finalUrl = useMemo(() => {
-    const trimmed = toShareableWebsiteUrl(baseUrl).split('?')[0].replace(/\/+$/, '');
+    const trimmed = cleanWebsiteUrl(baseUrl).split('?')[0].replace(/\/+$/, '');
     if (!trimmed) return '';
     if (qrMode === 'table' && tableInput.trim()) {
       return `${trimmed}/?view=menu&table=${encodeURIComponent(tableInput.trim())}`;
@@ -86,6 +143,74 @@ export function QrCodeModal({ open, onClose, fallbackPublicUrl }: QrCodeModalPro
       cancelled = true;
     };
   }, [open, finalUrl]);
+
+  // Verify whether the encoded QR link is live
+  useEffect(() => {
+    if (!open || !finalUrl) return;
+    let cancelled = false;
+
+    try {
+      const targetOrigin = new URL(finalUrl).origin;
+      if (typeof window !== 'undefined' && window.location.origin === targetOrigin) {
+        setLinkStatus({ state: 'live' });
+        return;
+      }
+    } catch {
+      setLinkStatus({ state: 'unverified' });
+      return;
+    }
+
+    setLinkStatus({ state: 'checking' });
+
+    const timer = window.setTimeout(() => {
+      fetch(`/api/public-url-status?url=${encodeURIComponent(finalUrl)}`)
+        .then(async (res) => {
+          const contentType = res.headers.get('content-type') ?? '';
+          if (!res.ok || !contentType.includes('application/json')) return null;
+          return res.json();
+        })
+        .then((data) => {
+          if (cancelled) return;
+          if (!data) {
+            setLinkStatus({ state: 'unverified' });
+            return;
+          }
+          if (data.status === 'live') setLinkStatus({ state: 'live' });
+          else if (data.status === 'not_published') setLinkStatus({ state: 'not_published' });
+          else if (data.status === 'auth_required') setLinkStatus({ state: 'auth_required' });
+          else setLinkStatus({ state: 'unverified' });
+        })
+        .catch(() => {
+          if (!cancelled) setLinkStatus({ state: 'unverified' });
+        });
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [open, finalUrl]);
+
+  const handleBaseUrlChange = (value: string) => {
+    setHasManualEdit(true);
+    setBaseUrl(value);
+    try {
+      const cleaned = cleanWebsiteUrl(value);
+      if (cleaned) localStorage.setItem(QR_BASE_URL_STORAGE_KEY, cleaned);
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const handleResetUrl = () => {
+    setHasManualEdit(false);
+    setBaseUrl(defaultOrigin);
+    try {
+      localStorage.removeItem(QR_BASE_URL_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   const handleCopy = async () => {
     if (!finalUrl) return;
@@ -208,6 +333,57 @@ export function QrCodeModal({ open, onClose, fallbackPublicUrl }: QrCodeModalPro
             </div>
 
             <div className="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+              {/* Live Public URL Status */}
+              {linkStatus.state === 'checking' && (
+                <div className="p-3 rounded-xl bg-white border border-[#243D30]/12 flex items-center gap-2 text-xs text-[#765C48] no-print">
+                  <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                  <span>Verifying your public website QR link...</span>
+                </div>
+              )}
+
+              {linkStatus.state === 'live' && (
+                <div className="p-3 rounded-xl bg-[#2D6A4F]/10 border border-[#2D6A4F]/25 flex items-center gap-2.5 text-xs text-[#2D6A4F] no-print">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>
+                    <strong>Live &amp; Scannable:</strong> Scanning this QR code opens your food
+                    menu directly on any phone.
+                  </span>
+                </div>
+              )}
+
+              {(linkStatus.state === 'not_published' || linkStatus.state === 'auth_required') && (
+                <div className="p-3.5 rounded-xl bg-[#C4A46B]/20 border border-[#C4A46B]/55 text-xs text-[#243D30] space-y-2 no-print">
+                  <div className="flex items-start gap-2">
+                    <AlertTriangle className="w-4 h-4 text-[#8C5318] shrink-0 mt-0.5" />
+                    <div>
+                      <strong className="block text-[#243D30]">
+                        {linkStatus.state === 'not_published'
+                          ? 'Target URL returned 404 Not Found'
+                          : 'Target URL requires sign-in'}
+                      </strong>
+                      <p className="mt-1 text-[#765C48] leading-relaxed">
+                        Verify the public website address below (for example{' '}
+                        <code className="font-mono">{DEFAULT_PUBLISHED_URL}</code>) so any phone
+                        camera opens the menu directly.
+                      </p>
+                    </div>
+                  </div>
+                  {onSimulateQrScan && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSimulateQrScan(qrMode === 'table' ? tableInput.trim() : undefined);
+                        onClose();
+                      }}
+                      className="w-full py-2 px-3 rounded-lg bg-[#243D30] text-[#F8F5EC] font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[#182A21] cursor-pointer"
+                    >
+                      <Smartphone className="w-3.5 h-3.5" />
+                      <span>Preview QR Landing Here Now</span>
+                    </button>
+                  )}
+                </div>
+              )}
+
               {/* QR Mode Toggle */}
               <div className="grid grid-cols-2 gap-2.5 no-print">
                 <button
@@ -304,35 +480,28 @@ export function QrCodeModal({ open, onClose, fallbackPublicUrl }: QrCodeModalPro
               <div className="space-y-1.5 no-print">
                 <div className="flex items-center justify-between">
                   <label htmlFor="qr-url-input" className="text-xs font-semibold text-[#243D30]">
-                    Published Website Base URL
+                    Public Website Base URL
                   </label>
                   <button
                     type="button"
-                    onClick={() => {
-                      setHasManualEdit(false);
-                      setBaseUrl(defaultOrigin);
-                    }}
+                    onClick={handleResetUrl}
                     className="inline-flex items-center gap-1 text-[11px] text-[#765C48] hover:text-[#243D30] cursor-pointer"
                   >
                     <RotateCcw className="w-3 h-3" />
-                    <span>Reset to published URL</span>
+                    <span>Reset to Netlify site</span>
                   </button>
                 </div>
                 <input
                   id="qr-url-input"
                   type="url"
                   value={baseUrl}
-                  onChange={(e) => {
-                    setHasManualEdit(true);
-                    setBaseUrl(e.target.value);
-                  }}
+                  onChange={(e) => handleBaseUrlChange(e.target.value)}
                   placeholder={DEFAULT_PUBLISHED_URL}
                   className="w-full rounded-lg bg-white border border-[#243D30]/20 px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#243D30]"
                 />
                 <p className="text-[11px] text-[#765C48] leading-snug">
-                  Uses the published website URL (<code className="font-mono">ais-pre-...</code>)
-                  with <code className="font-mono">?view=menu</code> so phones jump directly to the
-                  menu without opening the AI Studio editor.
+                  Linked to your live Netlify website (<code className="font-mono">?view=menu</code>
+                  ) so scanning opens the menu directly on any device.
                 </p>
               </div>
 

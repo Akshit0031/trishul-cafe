@@ -40,16 +40,19 @@ export function CheckoutModal({
   const [confirmedOrder, setConfirmedOrder] = useState<OrderRecord | null>(null);
 
   React.useEffect(() => {
+    if (initialTableNumber) {
+      setOrderType('dine_in');
+      setTableNumber(initialTableNumber);
+      setPaymentMethod('pay_on_table');
+    }
+  }, [initialTableNumber]);
+
+  React.useEffect(() => {
     if (open && step !== 'confirmed') {
       setNotes(specialInstructions);
       setErrorMsg('');
-      if (initialTableNumber && !tableNumber) {
-        setOrderType('dine_in');
-        setTableNumber(initialTableNumber);
-        setPaymentMethod('pay_on_table');
-      }
     }
-  }, [open, specialInstructions, step, initialTableNumber, tableNumber]);
+  }, [open, specialInstructions, step]);
 
   const subtotal = items.reduce((sum, e) => sum + e.lineTotal, 0);
   const taxAmount = Math.round(((subtotal * config.taxRatePercent) / 100) * 100) / 100;

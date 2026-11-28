@@ -180,18 +180,63 @@ function requireStaffAuth(req: Request, res: Response, next: NextFunction) {
 
 // Public Menu & Config
 app.get('/api/menu', (_req: Request, res: Response) => {
-  const rawAppUrl = (process.env.APP_URL ?? '').trim();
-  const publicUrl =
-    rawAppUrl && !rawAppUrl.includes('MY_APP_URL')
-      ? rawAppUrl.replace(/\/+$/, '').replace(/^(https?:\/\/)ais-dev-/i, '$1ais-pre-')
-      : undefined;
-
   res.json({
     categories: CATEGORIES,
     items: menuItems,
     config: cafeConfig,
-    publicUrl,
+    publicUrl: 'https://trishul-cafe.netlify.app',
   });
+});
+
+// Check whether the QR target URL is publicly live (200) or unpublished (404 / auth-gated)
+app.get('/api/public-url-status', async (req: Request, res: Response) => {
+  const rawUrl = sanitizeText(req.query.url, 300);
+  if (!rawUrl) {
+    res.status(400).json({ reachable: false, status: 'invalid', message: 'Missing URL' });
+    return;
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    res.status(400).json({ reachable: false, status: 'invalid', message: 'Invalid URL format' });
+    return;
+  }
+
+  const allowedHostSuffixes = ['.netlify.app', '.netlify.live', '.web.app', '.firebaseapp.com'];
+  const host = parsed.hostname.toLowerCase();
+  const isAllowedHost = allowedHostSuffixes.some(
+    (suffix) => host === suffix.replace(/^\./, '') || host.endsWith(suffix),
+  );
+
+  if (parsed.protocol !== 'https:' || !isAllowedHost) {
+    res.json({ reachable: false, status: 'unverified', statusCode: 0 });
+    return;
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 4500);
+  try {
+    const probe = await fetch(parsed.toString(), {
+      method: 'GET',
+      redirect: 'manual',
+      signal: controller.signal,
+    });
+    if (probe.status >= 200 && probe.status < 300) {
+      res.json({ reachable: true, status: 'live', statusCode: probe.status });
+      return;
+    }
+    if (probe.status === 404) {
+      res.json({ reachable: false, status: 'not_published', statusCode: 404 });
+      return;
+    }
+    res.json({ reachable: false, status: 'auth_required', statusCode: probe.status });
+  } catch {
+    res.json({ reachable: false, status: 'unreachable', statusCode: 0 });
+  } finally {
+    clearTimeout(timeout);
+  }
 });
 
 // Guest Order Placement (Server-Side Price & Total Calculation)

@@ -30,8 +30,7 @@ import { Footer } from './components/Footer';
 const CART_STORAGE_KEY = 'trishul_cafe_cart_v1';
 const NOTES_STORAGE_KEY = 'trishul_cafe_notes_v1';
 const ORDERS_STORAGE_KEY = 'trishul_cafe_my_orders_v1';
-const PUBLISHED_WEBSITE_URL =
-  'https://ais-pre-aypx7oyzgrmh3piryywg4u-421276899423.asia-east1.run.app';
+const PUBLISHED_WEBSITE_URL = 'https://trishul-cafe.netlify.app';
 
 function getInitialRouteState(): { initialPage: ActivePage; initialTable: string } {
   if (typeof window === 'undefined') {
@@ -103,8 +102,8 @@ export default function App() {
   const [trackingInitialOrder, setTrackingInitialOrder] = useState<OrderRecord | null>(null);
   const [dbGuideOpen, setDbGuideOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
-  const [publicAppUrl, setPublicAppUrl] = useState<string>(PUBLISHED_WEBSITE_URL);
-  const [scannedTableNumber] = useState<string>(initialTable);
+  const [publicAppUrl] = useState<string>(PUBLISHED_WEBSITE_URL);
+  const [scannedTableNumber, setScannedTableNumber] = useState<string>(initialTable);
   const [toastMessage, setToastMessage] = useState<string | null>(() =>
     initialTable ? `Table ${initialTable} ready for ordering` : null,
   );
@@ -116,20 +115,6 @@ export default function App() {
       (liveConfig) => setConfig(liveConfig),
     );
     return () => unsubscribe();
-  }, []);
-
-  // Optionally pick up APP_URL from backend if configured
-  useEffect(() => {
-    fetch('/api/menu')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && typeof data.publicUrl === 'string' && !data.publicUrl.includes('MY_APP_URL')) {
-          setPublicAppUrl(data.publicUrl);
-        }
-      })
-      .catch(() => {
-        // Fallback to PUBLISHED_WEBSITE_URL
-      });
   }, []);
 
   useEffect(() => {
@@ -413,6 +398,13 @@ export default function App() {
         open={qrOpen}
         onClose={() => setQrOpen(false)}
         fallbackPublicUrl={publicAppUrl}
+        onSimulateQrScan={(tableNum) => {
+          if (tableNum) {
+            setScannedTableNumber(tableNum);
+            showToast(`Table ${tableNum} ready for ordering`);
+          }
+          handleNavigate('menu');
+        }}
       />
 
       {/* Toast Notification */}
