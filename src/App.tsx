@@ -410,6 +410,8 @@ export default function App() {
 
       <ChatbotWidget
         menuItems={menuItems}
+        categories={categories}
+        config={config}
         cartItems={detailedCartItems}
         cartCount={totalCartCount}
         cartSubtotalInr={cartSubtotalInr}
@@ -417,6 +419,14 @@ export default function App() {
         activePage={activePage}
         onNavigate={handleNavigate}
         onOpenCart={() => setCartOpen(true)}
+        onOpenCheckout={() => {
+          if (totalCartCount > 0) {
+            setCartOpen(false);
+            setCheckoutOpen(true);
+          } else {
+            handleNavigate('menu');
+          }
+        }}
         onAddItem={(item) => handleAddQuantity(item, 1)}
       />
 
