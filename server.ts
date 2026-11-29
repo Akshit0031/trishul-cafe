@@ -5,6 +5,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createServer as createViteServer } from 'vite';
 import { CATEGORIES, INITIAL_CONFIG, INITIAL_SAMPLE_MENU } from './server/catalog.js';
+import {
+  ChatServiceError,
+  checkChatRateLimit,
+  handleCafeChatRequest,
+  type ActiveOrderRefInput,
+  type CartSummaryItem,
+  type ChatHistoryTurn,
+} from './server/geminiChat.js';
 import type {
   CafeConfig,
   MenuItem,
@@ -236,6 +244,130 @@ app.get('/api/public-url-status', async (req: Request, res: Response) => {
     res.json({ reachable: false, status: 'unreachable', statusCode: 0 });
   } finally {
     clearTimeout(timeout);
+  }
+});
+
+// Secure Server-Side Gemini Chatbot Endpoint
+app.get('/api/chat', (_req: Request, res: Response) => {
+  const key = (process.env.GEMINI_API_KEY ?? '').trim();
+  const apiKeyConfigured = Boolean(key && key !== 'MY_GEMINI_API_KEY');
+  res.json({
+    ok: true,
+    service: 'trishul-cafe-chat',
+    apiKeyConfigured,
+  });
+});
+
+app.post('/api/chat', async (req: Request, res: Response) => {
+  const forwarded = req.headers['x-forwarded-for'];
+  const clientIp =
+    (typeof forwarded === 'string' ? forwarded.split(',')[0]?.trim() : '') ||
+    req.ip ||
+    'unknown';
+  const rate = checkChatRateLimit(clientIp);
+  if (!rate.allowed) {
+    res.setHeader('Retry-After', String(rate.retryAfterSeconds));
+    res.status(429).json({
+      error: `Too many messages sent quickly. Please wait ${rate.retryAfterSeconds} seconds before trying again.`,
+      code: 'RATE_LIMITED',
+    });
+    return;
+  }
+
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const message = sanitizeText(body.message, 600);
+  if (!message) {
+    res.status(400).json({ error: 'Please enter a message.', code: 'EMPTY_MESSAGE' });
+    return;
+  }
+
+  const history: ChatHistoryTurn[] = Array.isArray(body.history)
+    ? body.history
+        .filter(
+          (item): item is ChatHistoryTurn =>
+            Boolean(item) &&
+            typeof item === 'object' &&
+            ((item as ChatHistoryTurn).role === 'user' ||
+              (item as ChatHistoryTurn).role === 'assistant') &&
+            typeof (item as ChatHistoryTurn).text === 'string',
+        )
+        .slice(-10)
+    : [];
+
+  let cartSummary: { items: CartSummaryItem[]; subtotalInr: number } | undefined;
+  if (body.cartSummary && typeof body.cartSummary === 'object') {
+    const rawCart = body.cartSummary as { items?: unknown; subtotalInr?: unknown };
+    if (Array.isArray(rawCart.items)) {
+      const safeItems: CartSummaryItem[] = rawCart.items
+        .filter(
+          (i): i is CartSummaryItem =>
+            Boolean(i) &&
+            typeof i === 'object' &&
+            typeof (i as CartSummaryItem).itemId === 'string' &&
+            typeof (i as CartSummaryItem).name === 'string' &&
+            typeof (i as CartSummaryItem).quantity === 'number',
+        )
+        .slice(0, 30);
+      cartSummary = {
+        items: safeItems,
+        subtotalInr: typeof rawCart.subtotalInr === 'number' ? rawCart.subtotalInr : 0,
+      };
+    }
+  }
+
+  let activeOrderRef: ActiveOrderRefInput | null = null;
+  if (body.activeOrderRef && typeof body.activeOrderRef === 'object') {
+    const rawRef = body.activeOrderRef as { orderNumber?: unknown; accessCode?: unknown };
+    const orderNumber = sanitizeText(rawRef.orderNumber, 24).toUpperCase();
+    const accessCode = sanitizeText(rawRef.accessCode, 24).toUpperCase();
+    if (orderNumber && accessCode) {
+      activeOrderRef = { orderNumber, accessCode };
+    }
+  }
+
+  try {
+    const result = await handleCafeChatRequest({
+      message,
+      history,
+      menuItems,
+      categories: CATEGORIES,
+      config: cafeConfig,
+      cartSummary,
+      activeOrderRef,
+      fallbackOrderLookup: (orderNum, accessCode) => {
+        const order = orders.get(orderNum.trim().toUpperCase());
+        if (!order) return null;
+        const cleanCode = accessCode.trim().toUpperCase();
+        if (
+          cleanCode.length !== order.accessCode.length ||
+          !verifyPlaintextConstantTime(cleanCode, order.accessCode)
+        ) {
+          return null;
+        }
+        return {
+          orderNumber: order.orderNumber,
+          status: order.status,
+          paymentStatus: order.paymentStatus,
+          paymentMethod: order.paymentMethod,
+          orderType: order.orderType,
+          tableNumber: order.tableNumber,
+          totalInr: order.totalInr,
+          itemsSummary: order.items.map((l) => `${l.quantity}x ${l.name}`).join(', '),
+          statusNote: order.statusNote,
+          updatedAt: order.updatedAt,
+        };
+      },
+    });
+    res.json(result);
+  } catch (err) {
+    if (err instanceof ChatServiceError) {
+      res.status(err.statusCode).json({ error: err.message, code: err.code });
+      return;
+    }
+    res.status(500).json({
+      error: 'Unable to process your chat request right now.',
+      code: 'SERVER_ERROR',
+    });
   }
 });
 

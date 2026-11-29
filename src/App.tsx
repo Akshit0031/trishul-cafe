@@ -25,6 +25,7 @@ import { OrderTrackingView } from './components/OrderTrackingView';
 import { StaffDashboard } from './components/StaffDashboard';
 import { DatabaseGuideModal } from './components/DatabaseGuideModal';
 import { QrCodeModal } from './components/QrCodeModal';
+import { ChatbotWidget } from './components/ChatbotWidget';
 import { Footer } from './components/Footer';
 
 const CART_STORAGE_KEY = 'trishul_cafe_cart_v1';
@@ -405,6 +406,18 @@ export default function App() {
           }
           handleNavigate('menu');
         }}
+      />
+
+      <ChatbotWidget
+        menuItems={menuItems}
+        cartItems={detailedCartItems}
+        cartCount={totalCartCount}
+        cartSubtotalInr={cartSubtotalInr}
+        latestOrderRef={savedOrders[0] ?? null}
+        activePage={activePage}
+        onNavigate={handleNavigate}
+        onOpenCart={() => setCartOpen(true)}
+        onAddItem={(item) => handleAddQuantity(item, 1)}
       />
 
       {/* Toast Notification */}
