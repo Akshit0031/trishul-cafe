@@ -254,7 +254,7 @@ export function ChatbotWidget({
             transition={{ duration: 0.2 }}
             onClick={() => setOpen(true)}
             aria-label="Open Trishul Cafe Rule-Based Assistant"
-            className={`fixed right-4 sm:right-6 z-40 no-print inline-flex items-center gap-2.5 pl-3.5 pr-4 py-3 rounded-full bg-[#243D30] text-[#F8F5EC] border border-[#C4A46B]/60 shadow-xl hover:bg-[#182A21] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C4A46B] ${
+            className={`fixed left-4 sm:left-6 z-40 no-print inline-flex items-center gap-2.5 pl-3.5 pr-4 py-3 rounded-full bg-[#243D30] text-[#F8F5EC] border border-[#C4A46B]/60 shadow-xl hover:bg-[#182A21] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C4A46B] ${
               hasMobileStickyCart ? 'bottom-20 md:bottom-6' : 'bottom-5 sm:bottom-6'
             }`}
           >
@@ -278,7 +278,7 @@ export function ChatbotWidget({
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             aria-label="Trishul Cafe Rule-Based Assistant"
             role="dialog"
-            className="fixed right-4 sm:right-6 bottom-4 sm:bottom-6 z-50 w-[calc(100vw-2rem)] sm:w-[400px] h-[min(78vh,580px)] rounded-2xl bg-[#F8F5EC] text-[#243D30] border border-[#243D30]/20 shadow-2xl flex flex-col overflow-hidden no-print"
+            className="fixed left-4 sm:left-6 bottom-4 sm:bottom-6 z-50 w-[calc(100vw-2rem)] sm:w-[400px] h-[min(78vh,580px)] rounded-2xl bg-[#F8F5EC] text-[#243D30] border border-[#243D30]/20 shadow-2xl flex flex-col overflow-hidden no-print"
           >
             {/* Header */}
             <header className="px-4 py-3.5 bg-[#243D30] text-[#F8F5EC] border-b border-[#C4A46B]/30 flex items-center justify-between gap-3 shrink-0">
